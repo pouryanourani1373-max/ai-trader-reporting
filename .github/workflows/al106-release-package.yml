@@ -1,0 +1,171 @@
+name: AL106 fix release package
+
+on:
+  push:
+    branches:
+      - release/al106-fix-20261218
+    paths:
+      - "AL106-FIX-RELEASE/**"
+      - ".github/workflows/al106-release-package.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out release branch
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: release/al106-fix-20261218
+
+      - name: Build SHA256SUMS and transfer ZIP
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from __future__ import annotations
+          import datetime as dt
+          import hashlib
+          import json
+          import os
+          import stat
+          import zipfile
+          from pathlib import Path
+
+          root = Path("AL106-FIX-RELEASE")
+          zip_path = Path("AL106-FIX-RELEASE.zip")
+          sha_path = Path("AL106-FIX-RELEASE.zip.sha256")
+          manifest_path = Path("AL106-FIX-RELEASE.MANIFEST.json")
+          prefix = "AL106-FIX-RELEASE"
+          required = (
+              "AL106-FREEMILK/al106_preflight.py",
+              "AL106-FREEMILK/test_al106_preflight.py",
+              "AL106-FREEMILK/al106_live_snapshot_adapter.py",
+              "AL106-FREEMILK/test_al106_live_adapter.py",
+              "RUN_VPS_VALIDATION.sh",
+              "build_revised_package.py",
+              "REPORT_FA.md",
+              "HANDOFF.md",
+              "ACTIVATION_AND_ROLLBACK.md",
+              "PYTHON_COMPAT_MICROTEST.txt",
+          )
+          if not root.is_dir():
+              raise SystemExit("missing AL106-FIX-RELEASE directory")
+          for relative in required:
+              path = root / relative
+              if not path.is_file():
+                  raise SystemExit(f"missing required file: {relative}")
+
+          def collect() -> list[Path]:
+              files: list[Path] = []
+              for directory, dirnames, filenames in os.walk(root, followlinks=False):
+                  dirnames[:] = sorted(
+                      name
+                      for name in dirnames
+                      if name not in {".git", "__pycache__", ".pytest_cache"}
+                  )
+                  for filename in sorted(filenames):
+                      path = Path(directory) / filename
+                      info = path.lstat()
+                      if stat.S_ISLNK(info.st_mode):
+                          raise SystemExit(f"symlink not allowed: {path}")
+                      if not stat.S_ISREG(info.st_mode):
+                          raise SystemExit(f"not a regular file: {path}")
+                      files.append(path)
+              return sorted(files, key=lambda p: p.relative_to(root).as_posix())
+
+          def sha256_file(path: Path) -> str:
+              digest = hashlib.sha256()
+              with path.open("rb") as handle:
+                  for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+                      digest.update(chunk)
+              return digest.hexdigest()
+
+          files = collect()
+          manifest_entry = root / "SHA256SUMS"
+          manifest_lines = [
+              f"{sha256_file(path)}  {path.relative_to(root).as_posix()}"
+              for path in files
+              if path != manifest_entry
+          ]
+          manifest_entry.write_text("\n".join(manifest_lines) + "\n", encoding="utf-8")
+
+          files = collect()
+          fixed_time = (2026, 12, 18, 0, 0, 0)
+          with zip_path.open("wb") as raw_handle:
+              with zipfile.ZipFile(
+                  raw_handle, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9
+              ) as archive:
+                  for path in files:
+                      relative = path.relative_to(root).as_posix()
+                      info = zipfile.ZipInfo(
+                          f"{prefix}/{relative}", date_time=fixed_time
+                      )
+                      info.compress_type = zipfile.ZIP_DEFLATED
+                      info.create_system = 3
+                      info.external_attr = 0o100644 << 16
+                      archive.writestr(info, path.read_bytes())
+              raw_handle.flush()
+              os.fsync(raw_handle.fileno())
+
+          size = zip_path.stat().st_size
+          zip_sha = sha256_file(zip_path)
+          with zipfile.ZipFile(zip_path, "r") as archive:
+              bad = archive.testzip()
+              names = archive.namelist()
+              if bad is not None:
+                  raise SystemExit(f"bad ZIP entry: {bad}")
+          sha_path.write_text(f"{zip_sha}  {zip_path.name}\n", encoding="utf-8")
+          payload = {
+              "schema": "al106-fix-release-transfer-manifest-v1",
+              "generated_at_utc": dt.datetime.now(dt.timezone.utc)
+              .replace(microsecond=0)
+              .isoformat()
+              .replace("+00:00", "Z"),
+              "package_name": zip_path.name,
+              "package_bytes": size,
+              "package_sha256": zip_sha,
+              "zip_entries": len(names),
+              "zip_testzip_bad_entry": bad,
+              "zip_prefix": prefix + "/",
+              "checksum_manifest": f"{prefix}/SHA256SUMS",
+              "checksum_manifest_sha256": sha256_file(manifest_entry),
+              "branch": "release/al106-fix-20261218",
+              "repository": "pouryanourani1373-max/ai-trader-reporting",
+              "note": (
+                  "Transfer ZIP for extraction at "
+                  "/home/tradercodex/AL106-FIX-RELEASE/. This SHA is for the "
+                  "transfer ZIP, not the final VPS-built package."
+              ),
+              "entry_names": names,
+          }
+          manifest_path.write_text(
+              json.dumps(payload, ensure_ascii=False, indent=2) + "\n",
+              encoding="utf-8",
+          )
+          print(f"AL106-FIX-RELEASE.zip bytes={size} sha256={zip_sha}")
+          print(f"entries={len(names)} testzip_bad={bad}")
+          print(f"manifest={manifest_path}")
+          PY
+
+      - name: Commit transfer ZIP and checksum
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "al106-release-bot"
+          git config user.email "al106-release-bot@users.noreply.github.com"
+          git add \
+            AL106-FIX-RELEASE/SHA256SUMS \
+            AL106-FIX-RELEASE.zip \
+            AL106-FIX-RELEASE.zip.sha256 \
+            AL106-FIX-RELEASE.MANIFEST.json
+          if git diff --cached --quiet; then
+            echo "No package changes to commit."
+          else
+            git commit -m "Package AL106 fix release ZIP [skip ci]"
+            git push origin HEAD:release/al106-fix-20261218
+          fi

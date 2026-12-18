@@ -1,0 +1,25 @@
+AL106 — FREEMILK handover and activation preflight
+=================================================
+
+Fixed markers (must remain true in this handover):
+REAL TRADING = OFF
+REAL ORDER = FALSE
+EXECUTION ALLOWED = FALSE
+RESEARCH ONLY = TRUE
+PAID API = FALSE
+AUTO APPLY = FALSE
+PRODUCTION MODIFIED = FALSE
+LIVE TRADING ENABLED = FALSE
+OWNER APPROVAL = REQUIRED FOR PERMISSION / INSTALL / TIMER / PAPER RUNTIME CHANGES
+
+Nothing in this folder installs or starts a systemd unit, enables a timer,
+changes permissions, reads an API key, starts an order, or modifies AL104,
+AL105, production services, accounts, history or risk limits.
+
+Compatibility repair: Path.is_dir/is_file(follow_symlinks=...) was replaced by
+lstat-based no-follow checks; sensitive text reads use O_NOFOLLOW and fstat.
+The optional live snapshot adapter reads one explicit complete snapshot and does
+not collect from /var/lib/nobitex-shadow-v2, call an exchange or network, or
+write outside a new --out directory. A text mention is not proof of behavior or
+profitability. Stage B/C/E still require owner approval; no public link/ACL is
+created by this package.

@@ -1,0 +1,238 @@
+{
+  "schema": "al106-freemilk-handover-v1",
+  "report_id": "AL106-FREEMILK-HANDOVER",
+  "date_utc": "2026-12-18",
+  "status": "Original Stage A package baseline; see ../REPORT_FA.md for the Path/follow_symlinks compatibility repair, 28-test plan and real-VPS validation gate",
+  "compatibility_repair_note": "Fixed workspace only. Original ZIP and old validation workspace untouched. VPS execution, revised package SHA and remaining blockers are recorded by RUN_VPS_VALIDATION.sh, not claimed in this baseline.",
+  "flags": {
+    "REAL_TRADING": false,
+    "REAL_ORDER": false,
+    "EXECUTION_ALLOWED": false,
+    "RESEARCH_ONLY": true,
+    "PAID_API": false,
+    "AUTO_APPLY": false,
+    "PRODUCTION_MODIFIED": false,
+    "LIVE_TRADING_ENABLED": false,
+    "OWNER_APPROVAL_GIVEN": false,
+    "B_STARTED": false,
+    "C_STARTED": false,
+    "D_STARTED": false,
+    "E_STARTED": false
+  },
+  "access_boundary": {
+    "execution_environment": "FreeMilk on-device; no shell/terminal and no direct VPS filesystem access",
+    "project_folder_reached": "AI TRADER V8.9",
+    "reachable_project_directories": [
+      "AL103/",
+      "AL103-harness/",
+      "ai-trader-bridge/",
+      "ai-trader-reporting/",
+      "okx-multi-agent-trader/",
+      "AL106-FREEMILK/"
+    ],
+    "al104_research_present_locally": false,
+    "al105_research_present_locally": false,
+    "vps_data_path_checked": false,
+    "vps_services_checked": false,
+    "no_fake_access": true
+  },
+  "actual_observations": {
+    "ai_trader_bridge": {
+      "initial_observed_branch": "research/fm-research-20261217-11",
+      "handover_branch": "research/al106-freemilk-handoff",
+      "handover_branch_pushed": true,
+      "working_tree_clean": true,
+      "origin_main_latest_observed_commit": "775dd78",
+      "draft_pr_number": 3,
+      "draft_pr_exists": true,
+      "main_and_existing_prs_unchanged": true,
+      "old_transfer_doc_status_is_stale": "TRANSFER_TO_CODEX.md says branch not published and draft PR not created, while GitHub has draft PR #3 and branch is published"
+    },
+    "okx_multi_agent_trader": {
+      "branch": "main",
+      "uncommitted_changes_left_untouched": [
+        "README.md",
+        "src/main.py",
+        "tests/unit/test_main_api.py"
+      ],
+      "untracked_paths_left_untouched": [
+        "src/research_memory/"
+      ]
+    },
+    "al103": {
+      "materials_readable": [
+        "AL103/REPORT_FA.md",
+        "AL103/CHECKPOINT.json",
+        "AL103/VPS_VALIDATE.sh"
+      ],
+      "prior_browser_test_evidence_from_old_report": "16/16 AL103 tests recorded in a previous Pyodide/WASM validation chat; not re-run in this chat",
+      "hardened_vps_validator_executed_on_vps": false
+    },
+    "bridge_latest_native_paper_read": {
+      "path": "ai-trader-bridge/results/OC-NOB-NATIVE-20261218-02.json",
+      "timestamp_utc": "2026-12-18T02:22:34.901202+00:00",
+      "request_id": "OC-NOB-NATIVE-20261218-02",
+      "operation": "nobitex_native_paper_status",
+      "telemetry_source": "root_exporter_summary",
+      "scope": "single_admin_nobitex_margin_paper",
+      "paper": {
+        "closed": 335,
+        "wins": 30,
+        "losses": 305,
+        "open": 0,
+        "fees_usdt": "8.19017288755433713670195494366",
+        "net_usdt": "-12.41652970148695223519151001486",
+        "entries_enabled": true,
+        "state": "verified"
+      },
+      "researcher": {
+        "eligible": 318,
+        "matched": 307,
+        "fresh": true,
+        "hold_bars": 4,
+        "public_fetch_errors": 0,
+        "report_status": "insufficient_evidence",
+        "state": "verified"
+      },
+      "not_al105_autonomous_research_evidence": true,
+      "not_paper_runtime_connection_proof": true
+    }
+  },
+  "provided_by_handover_not_independently_verified_here": {
+    "al105_package": {
+      "zip_name": "AL105-AUTONOMOUS-RESEARCH-ACTIVATION-READINESS.zip",
+      "zip_sha256": "6693d90bfe288984ae68baef0249d0d49baccfbc17e6b9dd7c11d5065bd43884",
+      "manifest_sha256": "b61738c0ff11c8db8e63e3a03c5f8672e5ca94197592e2c0794007cbce85cc59",
+      "built_and_packaged_claim": true,
+      "actual_file_seen_in_this_chat": false
+    },
+    "tests_claim": {
+      "successful_tests": 229,
+      "proof_seen_in_this_chat": false,
+      "preflight_evidence_rule": "requires a log with Ran 229 tests and OK"
+    },
+    "service_claim": {
+      "adaptive_v8_premium_service_active_untouched": "claimed current; preflight checks current state",
+      "checked_here": false
+    },
+    "trade_history_claim": {
+      "historical_trades": 2167,
+      "profitable": 628,
+      "losing": 1539,
+      "negative_gross_profit": 1453,
+      "verified_in_this_chat": false
+    },
+    "adaptive_selector_claim": {
+      "replay_changes": 5,
+      "al105_weaker_than_fixed_in_time_test": true,
+      "verified_in_this_chat": false
+    },
+    "hold_claim": {
+      "bars": 6,
+      "loss_reduction_percent_claimed": 27,
+      "profitable_claimed": false,
+      "verified_in_this_chat": false
+    },
+    "research_cycles_claim": {
+      "autonomous_cycles_using_prior_memory": 3,
+      "verified_in_this_chat": false
+    },
+    "strategy_sets_claim": {
+      "al97_al98_bank": 86,
+      "frozen_set": 15,
+      "al101_fam_set": 8,
+      "verified_in_this_chat": false
+    },
+    "research_live_data_connected_claim": false,
+    "al104_al105_timers_installed_active_claim": false,
+    "paper_runtime_connected_claim": false,
+    "data_path_readable_for_tradercodex_claim": false
+  },
+  "new_files": [
+    "AL106-FREEMILK/al106_preflight.py",
+    "AL106-FREEMILK/test_al106_preflight.py",
+    "AL106-FREEMILK/make_manifest.py",
+    "AL106-FREEMILK/README.md",
+    "AL106-FREEMILK/REPORT_FA.md",
+    "AL106-FREEMILK/HANDOFF.md",
+    "AL106-FREEMILK/ACCESS_REQUEST.md",
+    "AL106-FREEMILK/ACTIVATION_PLAN.md",
+    "AL106-FREEMILK/CHECKPOINT.json",
+    "AL106-FREEMILK/SAFETY.txt",
+    "AL106-FREEMILK/SHA256SUMS",
+    "AL106-FREEMILK/SHA256SUMS.sha256",
+    "AL106-FREEMILK.zip",
+    "AL106-FREEMILK.MANIFEST.json",
+    "AL106-HANDOVER-REPORT-FA.md"
+  ],
+  "new_file_hashes": {
+    "status": "generated_in_package_and_external_manifest",
+    "reason": "SHA256SUMS is generated inside the package; its hash and the ZIP hash are recorded in AL106-FREEMILK.MANIFEST.json outside the package to avoid self-reference",
+    "package_manifest_file": "AL106-FREEMILK/SHA256SUMS",
+    "package_manifest_sidecar": "AL106-FREEMILK/SHA256SUMS.sha256",
+    "external_manifest": "AL106-FREEMILK.MANIFEST.json",
+    "no_final_hash_embedded_here": true
+  },
+  "new_tests": {
+    "executed": true,
+    "runtime": "Pyodide 314.0.8 / Python 3.14.2 WebAssembly; grp/pwd stubs because WASM has no OS grp/pwd",
+    "tests_run": 12,
+    "passed": 12,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "py_compile": "al106_preflight.py, test_al106_preflight.py, make_manifest.py: ok",
+    "manifest_check": true,
+    "zip_testzip_bad_entry": null,
+    "tests_from_extracted_zip": "12/12 passed",
+    "command_for_runtime": "cd /home/tradercodex/AL106-FREEMILK && python3 -B -m unittest -v test_al106_preflight.py",
+    "vps_tests_pending": true
+  },
+  "vps_preflight": {
+    "executed": false,
+    "command": "python3 -B /home/tradercodex/AL106-FREEMILK/al106_preflight.py --out /home/tradercodex/al106-preflight-<UTC>",
+    "expected_outputs": [
+      "preflight.json",
+      "preflight.md"
+    ],
+    "fail_closed": true,
+    "no_service_or_data_changes": true
+  },
+  "owner_approval": {
+    "required_for_stage_b": true,
+    "required_for_stage_c": true,
+    "required_for_stage_e": true,
+    "approval_text_examples": [
+      "APPROVE AL106 STAGE B READ-ONLY DATA ACCESS",
+      "APPROVE AL106 STAGE C RESEARCH SHADOW",
+      "APPROVE AL106 STAGE E PAPER RUNTIME"
+    ],
+    "given": false
+  },
+  "paper_runtime_readiness": {
+    "connected": false,
+    "verified": false,
+    "requires_separate_owner_approval": true,
+    "stage_e_only": true
+  },
+  "next_steps": [
+    "Transfer AL106-FREEMILK to /home/tradercodex/AL106-FREEMILK on VPS.",
+    "Run the read-only unit tests as tradercodex.",
+    "Run AL106 Stage A preflight as tradercodex and return preflight.json/md.",
+    "If blocked by access, follow ACCESS_REQUEST.md; do not change permissions unilaterally.",
+    "After preflight passes and owner approves, implement Stage B read-only data adapter.",
+    "After B and separate owner approval, prepare Stage C research timers and registry.",
+    "After C, Stage D monitoring; after separate owner approval, Stage E Paper Runtime."
+  ],
+  "do_not_do": [
+    "Do not run preflight as root.",
+    "Do not use sudo, chmod 777, or write to /var/lib/nobitex-shadow-v2.",
+    "Do not create a duplicate collector.",
+    "Do not start, stop, enable or alter adaptive-v8-premium.service or any existing timer.",
+    "Do not install systemd units or activate timers before owner approval.",
+    "Do not connect Paper Runtime or submit a real order.",
+    "Do not read .env/API keys or publish account/secret data.",
+    "Do not check out, revert or commit the existing okx-multi-agent-trader working changes.",
+    "Do not claim the AL105-delivered 229 tests, AL105 ZIP/manifest verification, data access, profitability or VPS health before actual preflight output."
+  ]
+}

@@ -1,0 +1,25 @@
+AL106 — Python compatibility micro-test in this chat
+===================================================
+
+This was executed in the chat's browser with Pyodide 0.25.1 / Python 3.11.3
+(from https://cdn.jsdelivr.net/pyodide/v0.25.1/full/). It is NOT the real VPS
+suite; RUN_VPS_VALIDATION.sh must still be run with tradercodex on the VPS.
+
+Exact returned output:
+
+python 3.11.3
+legacy_path_kw: TypeError: Path.is_dir() got an unexpected keyword argument 'follow_symlinks'
+lstat_is_dir: True
+lstat_is_file: True
+o_nofollow_regular: True
+o_nofollow_symlink: OSError errno=32
+
+What this proves:
+- Python 3.11.3 reproduces the VPS error when Path.is_dir(follow_symlinks=False)
+  is used.
+- lstat + stat.S_ISDIR/S_ISREG works for the real dir/real file.
+- O_NOFOLLOW-based regular read succeeds.
+- O_NOFOLLOW on a symlink fails closed (ELOOP; Emscripten reports errno 32).
+
+It does not prove the 28 package tests, the revised ZIP SHA, the real preflight
+or live-data access. Those are produced only by RUN_VPS_VALIDATION.sh on the VPS.
